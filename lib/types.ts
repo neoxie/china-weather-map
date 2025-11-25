@@ -71,6 +71,18 @@ export interface Province {
   centerY: number;
 }
 
+export interface ForecastDay {
+  date: string;
+  temperature: {
+    min: number;
+    max: number;
+  };
+  description: string;
+  humidity: number;
+  windSpeed: number;
+  icon?: string;
+}
+
 export interface WeatherData {
   city: string;
   temperature: number;
@@ -83,6 +95,7 @@ export interface WeatherData {
   visibility?: number;
   sunrise?: number;
   sunset?: number;
+  forecast?: ForecastDay[];
   error?: string;
   isMock?: boolean;
 }

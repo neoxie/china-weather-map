@@ -24,6 +24,12 @@ async function fetchWithTimeout(url: string, timeout = 10000): Promise<Response>
 }
 
 function getMockWeatherData(cityName: string = 'Shanghai') {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const dayAfterTomorrow = new Date();
+  dayAfterTomorrow.setDate(dayAfterTomorrow.getDate() + 2);
+
   return {
     city: cityName,
     temperature: 22,
@@ -32,6 +38,24 @@ function getMockWeatherData(cityName: string = 'Shanghai') {
     windSpeed: 3.5,
     timestamp: new Date().toISOString(),
     isMock: true,
+    forecast: [
+      {
+        date: tomorrow.toISOString().split('T')[0],
+        temperature: { min: 18, max: 25 },
+        description: 'sunny',
+        humidity: 60,
+        windSpeed: 2.8,
+        icon: '01d'
+      },
+      {
+        date: dayAfterTomorrow.toISOString().split('T')[0],
+        temperature: { min: 16, max: 23 },
+        description: 'light rain',
+        humidity: 75,
+        windSpeed: 4.2,
+        icon: '10d'
+      }
+    ]
   };
 }
 
@@ -65,8 +89,8 @@ export async function GET(request: Request) {
       });
     }
 
-    // Using OpenWeather API 2.5 (free version)
-    apiUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${apiKey}&units=metric`;
+    // Using OpenWeather API 5.0 forecast API (includes current + 5 day forecast)
+    apiUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${latitude}&lon=${longitude}&appid=${apiKey}&units=metric&cnt=16`; // 16 = 2 days (8 forecasts per day, every 3 hours)
 
     logger.apiRequest('GET', apiUrl, { cityName, latitude, longitude });
 
@@ -113,28 +137,80 @@ export async function GET(request: Request) {
       });
     }
 
-    const data: OpenWeatherResponse = await response.json();
+    const data = await response.json(); // Forecast API response structure
+
+    // Extract current weather from first forecast item
+    const currentWeather = data.list[0];
+    const city = data.city;
+
     logger.apiResponse('GET', apiUrl, response.status, undefined, {
       cityName,
-      apiCityName: data.name,
-      temperature: data.main.temp,
-      description: data.weather[0].description,
-      humidity: data.main.humidity,
-      windSpeed: data.wind.speed
+      apiCityName: city.name,
+      temperature: currentWeather.main.temp,
+      description: currentWeather.weather[0].description,
+      humidity: currentWeather.main.humidity,
+      windSpeed: currentWeather.wind.speed
     });
+
+    // Process forecast data for next 2 days
+    const forecastMap = new Map<string, any>();
+
+    // Group forecasts by date and extract min/max temperatures
+    data.list.forEach((item: any) => {
+      const date = new Date(item.dt * 1000);
+      const dateStr = date.toISOString().split('T')[0];
+      const today = new Date().toISOString().split('T')[0];
+
+      // Skip today's forecasts (we want only tomorrow and day after)
+      if (dateStr === today) return;
+
+      if (!forecastMap.has(dateStr)) {
+        forecastMap.set(dateStr, {
+          date: dateStr,
+          temperatures: [],
+          descriptions: [],
+          humidities: [],
+          windSpeeds: [],
+          icons: []
+        });
+      }
+
+      const forecast = forecastMap.get(dateStr);
+      forecast.temperatures.push(item.main.temp);
+      forecast.descriptions.push(item.weather[0].description);
+      forecast.humidities.push(item.main.humidity);
+      forecast.windSpeeds.push(item.wind.speed);
+      forecast.icons.push(item.weather[0].icon);
+    });
+
+    // Convert to ForecastDay format
+    const forecast: any[] = Array.from(forecastMap.values())
+      .slice(0, 2) // Take only first 2 days
+      .map(day => ({
+        date: day.date,
+        temperature: {
+          min: Math.round(Math.min(...day.temperatures)),
+          max: Math.round(Math.max(...day.temperatures))
+        },
+        description: day.descriptions[Math.floor(day.descriptions.length / 2)], // Take middle of day description
+        humidity: Math.round(day.humidities.reduce((a: number, b: number) => a + b, 0) / day.humidities.length),
+        windSpeed: Math.round((day.windSpeeds.reduce((a: number, b: number) => a + b, 0) / day.windSpeeds.length) * 10) / 10,
+        icon: day.icons[Math.floor(day.icons.length / 2)]
+      }));
 
     const weatherData = {
       city: cityName, // Use the provided city name from frontend
-      temperature: Math.round(data.main.temp),
-      description: data.weather[0].description,
-      humidity: data.main.humidity,
-      windSpeed: data.wind.speed,
+      temperature: Math.round(currentWeather.main.temp),
+      description: currentWeather.weather[0].description,
+      humidity: currentWeather.main.humidity,
+      windSpeed: currentWeather.wind.speed,
       timestamp: new Date().toISOString(),
-      feelsLike: Math.round(data.main.feels_like),
-      pressure: data.main.pressure,
-      visibility: data.visibility,
-      sunrise: data.sys.sunrise,
-      sunset: data.sys.sunset,
+      feelsLike: Math.round(currentWeather.main.feels_like),
+      pressure: currentWeather.main.pressure,
+      visibility: currentWeather.visibility || 10000,
+      sunrise: city.sunrise,
+      sunset: city.sunset,
+      forecast: forecast.length > 0 ? forecast : undefined,
     };
 
     return NextResponse.json(weatherData);

@@ -1,6 +1,6 @@
 'use client';
 
-import { WeatherData } from '@/lib/types';
+import { WeatherData, ForecastDay } from '@/lib/types';
 
 const getWeatherIcon = (description: string, isNight: boolean) => {
   const desc = description.toLowerCase();
@@ -138,12 +138,89 @@ const translateWeatherDescription = (description: string) => {
   return translations[lowerDesc] || description;
 };
 
+const DayCard = ({
+  title,
+  date,
+  temperature,
+  description,
+  humidity,
+  windSpeed,
+  isCurrentDay = false,
+  isNight = false
+}: {
+  title: string;
+  date?: string;
+  temperature: { current?: number; min?: number; max?: number };
+  description: string;
+  humidity: number;
+  windSpeed: number;
+  isCurrentDay?: boolean;
+  isNight?: boolean;
+}) => {
+  return (
+    <div className={`bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center flex-1 ${
+      isCurrentDay ? 'ring-2 ring-white/30' : ''
+    }`}>
+      <div className="text-sm font-semibold text-white/90 mb-2">
+        {title}
+      </div>
+      {date && !isCurrentDay && (
+        <div className="text-xs text-white/70 mb-2">
+          {new Date(date).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })}
+        </div>
+      )}
+      <div className="text-3xl mb-2">
+        {getWeatherIcon(description, isNight && isCurrentDay)}
+      </div>
+      <div className="text-white/90 text-xs mb-2">
+        {translateWeatherDescription(description)}
+      </div>
+      <div className="text-white text-lg font-bold mb-2">
+        {isCurrentDay && temperature.current ? `${temperature.current}°` :
+         temperature.min && temperature.max ? `${temperature.min}° - ${temperature.max}°` : 'N/A'}
+      </div>
+      {isCurrentDay && temperature.min && temperature.max && (
+        <div className="text-white/70 text-xs mb-2">
+          {temperature.min}° - {temperature.max}°
+        </div>
+      )}
+      <div className="text-white/70 text-xs space-y-1">
+        <div>💧 {humidity}%</div>
+        <div>💨 {windSpeed} m/s</div>
+      </div>
+    </div>
+  );
+};
+
 interface WeatherCardProps {
   weather: WeatherData;
   isNight: boolean;
 }
 
 export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
+  // Prepare today's min/max temperature (we'll estimate from current temperature)
+  const todayTemp = {
+    current: weather.temperature,
+    min: weather.temperature - 3, // Estimate
+    max: weather.temperature + 3   // Estimate
+  };
+
+  // Prepare forecast data
+  const getTomorrowDate = () => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return tomorrow.toISOString().split('T')[0];
+  };
+
+  const getDayAfterTomorrowDate = () => {
+    const dayAfter = new Date();
+    dayAfter.setDate(dayAfter.getDate() + 2);
+    return dayAfter.toISOString().split('T')[0];
+  };
+
+  const tomorrowData = weather.forecast?.find(f => f.date === getTomorrowDate());
+  const dayAfterData = weather.forecast?.find(f => f.date === getDayAfterTomorrowDate());
+
   return (
     <div className={`w-full max-w-none bg-gradient-to-br ${getWeatherBackground(weather.description, isNight)} rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-500 hover:scale-[1.02]`}>
 
@@ -166,10 +243,9 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
         </div>
       )}
 
-      {/* Main Weather Display */}
+      {/* Header with City and Time */}
       <div className="p-6 text-white">
-        {/* City and Time */}
-        <div className="text-center mb-4">
+        <div className="text-center mb-6">
           <h2 className="text-2xl font-bold mb-2 flex items-center justify-center gap-2">
             📍 {weather.city}
           </h2>
@@ -185,40 +261,59 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
           </div>
         </div>
 
-        {/* Temperature and Weather Icon */}
-        <div className="text-center mb-6">
-          <div className="text-6xl mb-3 animate-pulse">
-            {getWeatherIcon(weather.description, isNight)}
-          </div>
-          <div className="text-5xl font-bold mb-2">
-            {weather.temperature}°C
-          </div>
-          <div className="text-lg text-white/90 mb-2">
-            {translateWeatherDescription(weather.description)}
-          </div>
-          {weather.feelsLike && (
-            <div className="text-white/70 text-sm">
-              体感温度 {weather.feelsLike}°C
+        {/* Three Day Weather Display */}
+        <div className="grid grid-cols-3 gap-4 mb-6">
+          {/* Today */}
+          <DayCard
+            title="今天"
+            temperature={todayTemp}
+            description={weather.description}
+            humidity={weather.humidity}
+            windSpeed={weather.windSpeed}
+            isCurrentDay={true}
+            isNight={isNight}
+          />
+
+          {/* Tomorrow */}
+          {tomorrowData ? (
+            <DayCard
+              title="明天"
+              date={tomorrowData.date}
+              temperature={{ min: tomorrowData.temperature.min, max: tomorrowData.temperature.max }}
+              description={tomorrowData.description}
+              humidity={tomorrowData.humidity}
+              windSpeed={tomorrowData.windSpeed}
+              isCurrentDay={false}
+              isNight={false}
+            />
+          ) : (
+            <div className="bg-white/5 backdrop-blur-sm rounded-xl p-4 text-center flex-1 flex items-center justify-center">
+              <div className="text-white/50 text-sm">明天数据加载中...</div>
+            </div>
+          )}
+
+          {/* Day After Tomorrow */}
+          {dayAfterData ? (
+            <DayCard
+              title="后天"
+              date={dayAfterData.date}
+              temperature={{ min: dayAfterData.temperature.min, max: dayAfterData.temperature.max }}
+              description={dayAfterData.description}
+              humidity={dayAfterData.humidity}
+              windSpeed={dayAfterData.windSpeed}
+              isCurrentDay={false}
+              isNight={false}
+            />
+          ) : (
+            <div className="bg-white/5 backdrop-blur-sm rounded-xl p-4 text-center flex-1 flex items-center justify-center">
+              <div className="text-white/50 text-sm">后天数据加载中...</div>
             </div>
           )}
         </div>
 
-        {/* Weather Details */}
+        {/* Additional Weather Details */}
         <div className="text-white/90">
-          {/* First row: Humidity, Wind Speed, Pressure */}
-          <div className="grid grid-cols-3 gap-3 mb-3">
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
-              <div className="text-xl mb-1">💧</div>
-              <div className="text-xs text-white/70">湿度</div>
-              <div className="text-sm font-semibold">{weather.humidity}%</div>
-            </div>
-
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
-              <div className="text-xl mb-1">💨</div>
-              <div className="text-xs text-white/70">风速</div>
-              <div className="text-sm font-semibold">{weather.windSpeed} 米/秒</div>
-            </div>
-
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {weather.pressure && (
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
                 <div className="text-xl mb-1">🔵</div>
@@ -226,10 +321,15 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
                 <div className="text-sm font-semibold">{weather.pressure} 百帕</div>
               </div>
             )}
-          </div>
 
-          {/* Second row: Visibility, Sunrise, Sunset */}
-          <div className="grid grid-cols-3 gap-3">
+            {weather.feelsLike && (
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
+                <div className="text-xl mb-1">🌡️</div>
+                <div className="text-xs text-white/70">体感</div>
+                <div className="text-sm font-semibold">{weather.feelsLike}°C</div>
+              </div>
+            )}
+
             {weather.visibility && (
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
                 <div className="text-xl mb-1">👁️</div>
@@ -238,25 +338,15 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
               </div>
             )}
 
-            {weather.sunrise && (
+            {(weather.sunrise && weather.sunset) && (
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
                 <div className="text-lg mb-1">🌅</div>
-                <div className="text-xs text-white/70">日出</div>
-                <div className="text-sm font-semibold">
+                <div className="text-xs text-white/70">日出/日落</div>
+                <div className="text-xs font-semibold">
                   {new Date(weather.sunrise * 1000).toLocaleTimeString('zh-CN', {
                     hour: '2-digit',
                     minute: '2-digit'
-                  })}
-                </div>
-              </div>
-            )}
-
-            {weather.sunset && (
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
-                <div className="text-lg mb-1">🌇</div>
-                <div className="text-xs text-white/70">日落</div>
-                <div className="text-sm font-semibold">
-                  {new Date(weather.sunset * 1000).toLocaleTimeString('zh-CN', {
+                  })} / {new Date(weather.sunset * 1000).toLocaleTimeString('zh-CN', {
                     hour: '2-digit',
                     minute: '2-digit'
                   })}
