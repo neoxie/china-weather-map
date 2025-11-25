@@ -1,6 +1,7 @@
 'use client';
 
-import { WeatherData, ForecastDay } from '@/lib/types';
+import { useState, useEffect } from 'react';
+import { WeatherData } from '@/lib/types';
 
 const getWeatherIcon = (description: string, isNight: boolean) => {
   const desc = description.toLowerCase();
@@ -198,6 +199,18 @@ interface WeatherCardProps {
 }
 
 export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
+  // State for real-time clock
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  // Update time every second
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
   // Prepare today's min/max temperature (we'll estimate from current temperature)
   const todayTemp = {
     current: weather.temperature,
@@ -222,7 +235,7 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
   const dayAfterData = weather.forecast?.find(f => f.date === getDayAfterTomorrowDate());
 
   return (
-    <div className={`w-full max-w-none bg-gradient-to-br ${getWeatherBackground(weather.description, isNight)} rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-500 hover:scale-[1.02]`}>
+    <div className={`w-full h-full flex flex-col bg-gradient-to-br ${getWeatherBackground(weather.description, isNight)} rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-500 hover:scale-[1.02]`}>
 
       {/* Warning/Info Messages */}
       {weather.error && (
@@ -244,19 +257,20 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
       )}
 
       {/* Header with City and Time */}
-      <div className="p-6 text-white">
+      <div className="p-6 text-white flex-shrink-0">
         <div className="text-center mb-6">
           <h2 className="text-2xl font-bold mb-2 flex items-center justify-center gap-2">
             📍 {weather.city}
           </h2>
           <div className="text-white/80 text-sm">
-            {new Date(weather.timestamp).toLocaleString('zh-CN', {
+            {currentTime.toLocaleString('zh-CN', {
               weekday: 'long',
               year: 'numeric',
               month: 'long',
               day: 'numeric',
               hour: '2-digit',
-              minute: '2-digit'
+              minute: '2-digit',
+              second: '2-digit'
             })}
           </div>
         </div>
@@ -312,8 +326,9 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
         </div>
 
         {/* Additional Weather Details */}
-        <div className="text-white/90">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="text-white/90 space-y-3">
+          {/* First Row: Pressure, Feels Like, Visibility */}
+          <div className="grid grid-cols-3 gap-3">
             {weather.pressure && (
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
                 <div className="text-xl mb-1">🔵</div>
@@ -337,25 +352,39 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
                 <div className="text-sm font-semibold">{(weather.visibility / 1000).toFixed(1)} 公里</div>
               </div>
             )}
+          </div>
 
-            {(weather.sunrise && weather.sunset) && (
+          {/* Second Row: Sunrise and Sunset */}
+          {(weather.sunrise && weather.sunset) && (
+            <div className="grid grid-cols-2 gap-3">
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
                 <div className="text-lg mb-1">🌅</div>
-                <div className="text-xs text-white/70">日出/日落</div>
-                <div className="text-xs font-semibold">
+                <div className="text-xs text-white/70">日出</div>
+                <div className="text-sm font-semibold">
                   {new Date(weather.sunrise * 1000).toLocaleTimeString('zh-CN', {
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  })} / {new Date(weather.sunset * 1000).toLocaleTimeString('zh-CN', {
                     hour: '2-digit',
                     minute: '2-digit'
                   })}
                 </div>
               </div>
-            )}
-          </div>
+
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
+                <div className="text-lg mb-1">🌇</div>
+                <div className="text-xs text-white/70">日落</div>
+                <div className="text-sm font-semibold">
+                  {new Date(weather.sunset * 1000).toLocaleTimeString('zh-CN', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Flexible Spacer */}
+      <div className="flex-1 min-h-0"></div>
     </div>
   );
 }

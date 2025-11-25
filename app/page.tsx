@@ -123,20 +123,22 @@ export default function Home() {
           </div>
 
           {/* Right Column - Weather Card */}
-          <div className="lg:w-3/5 lg:flex-1 flex items-center">
-            {weather ? (
-              <div className="w-full h-full flex items-center">
-                <WeatherCard weather={weather} isNight={isNight} />
-              </div>
-            ) : (
-              <div className="h-full flex items-center justify-center w-full">
-                <div className="text-center text-gray-500 dark:text-gray-400">
-                  <div className="text-6xl mb-4">🗺️</div>
-                  <p className="text-lg">点击地图选择省份查看天气</p>
-                  <p className="text-sm mt-2">支持查看全国34个省会城市天气</p>
+          <div className="lg:w-3/5 lg:flex-1 flex flex-col">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-4 sm:p-6 flex-1 flex flex-col h-full">
+              {weather ? (
+                <div className="flex-1 flex flex-col h-full overflow-y-auto">
+                  <WeatherCard weather={weather} isNight={isNight} />
                 </div>
-              </div>
-            )}
+              ) : (
+                <div className="flex-1 flex items-center justify-center h-full">
+                  <div className="text-center text-gray-500 dark:text-gray-400">
+                    <div className="text-6xl mb-4">🗺️</div>
+                    <p className="text-lg">点击地图选择省份查看天气</p>
+                    <p className="text-sm mt-2">支持查看全国34个省会城市天气</p>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </main>
