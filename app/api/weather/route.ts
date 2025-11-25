@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import logger from '@/lib/logger';
-import { OpenWeatherResponse } from '@/lib/types';
 
 async function fetchWithTimeout(url: string, timeout = 10000): Promise<Response> {
   const controller = new AbortController();

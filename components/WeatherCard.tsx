@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { WeatherData } from '@/lib/types';
+import { WeatherData } from '@/types/weather';
 
 const getWeatherIcon = (description: string, isNight: boolean) => {
   const desc = description.toLowerCase();

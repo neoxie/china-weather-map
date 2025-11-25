@@ -57,11 +57,102 @@ This is a Next.js 16 application using React 19, built with the App Router archi
 - Static assets: Place in `public/` directory
 - Global styles: Define in `app/globals.css`
 - Layout components: Use nesting layouts in App Router
+- Components: Reusable UI components in `components/` directory
+- Type definitions: TypeScript interfaces and types in `types/` directory
 
 ### Import Patterns
 - Use `@/*` path alias for clean internal imports
 - Next.js Image component for optimized images
 - Font imports from `next/font/google` for performance
+
+## Type Definitions Organization
+
+### Directory Structure
+```
+types/
+├── index.ts          # Central export file for clean imports
+├── weather.ts        # Weather-related types (API responses, data models)
+├── map.ts           # Map and geography-related types (City, Province, AMap)
+├── ui.ts            # UI component types (when needed)
+└── api.ts           # API request/response types (when needed)
+```
+
+### Type Organization Principles
+
+#### Single Responsibility
+- Each type file should focus on a specific domain (weather, map, UI, etc.)
+- Keep related types grouped together
+- Avoid mixing unrelated types in the same file
+
+#### Naming Conventions
+- Use PascalCase for interface names (`WeatherData`, `CityInfo`)
+- Use descriptive names that clearly indicate purpose
+- Group related types logically within files
+
+#### Import Patterns
+```typescript
+// ✅ Recommended: Import specific types from domain files
+import { WeatherData, ForecastDay } from '@/types/weather';
+import { City, Province } from '@/types/map';
+
+// ✅ Also acceptable: Import from central index file
+import { WeatherData, City } from '@/types';
+
+// ✅ Re-export from lib/types for backward compatibility
+export type { WeatherData } from '@/types/weather';
+```
+
+#### Global Type Declarations
+- Place global type declarations (like Window interface extensions) in relevant domain files
+- Use `declare global` blocks for extending global types
+- Export empty object to mark files as modules: `export {}`
+
+### Component Organization Standards
+
+#### Components Directory Structure
+```
+components/
+├── ui/              # Basic, reusable UI components
+│   ├── Button.tsx
+│   ├── Card.tsx
+│   └── Input.tsx
+├── features/        # Feature-specific components
+│   ├── weather/
+│   │   ├── WeatherCard.tsx
+│   │   └── WeatherForecast.tsx
+│   └── map/
+│       ├── ChinaMap.tsx
+│       └── ProvinceSelector.tsx
+└── layout/          # Layout-specific components
+    ├── Header.tsx
+    └── Footer.tsx
+```
+
+#### Component Best Practices
+- **Single Purpose**: Each component should have one clear responsibility
+- **TypeScript First**: Always define interfaces for props and state
+- **Client/Server Boundaries**: Use `'use client'` directive explicitly
+- **Styling**: Leverage Tailwind CSS classes for consistent styling
+- **Testing**: Components should be easily testable and isolated
+
+#### Component File Structure
+```typescript
+'use client'; // For client components
+
+import { useState, useEffect } from 'react';
+import { ComponentProps } from '@/types/ui'; // Import relevant types
+
+interface ComponentSpecificProps {
+  // Component-specific prop types
+}
+
+export default function ComponentName({
+  prop1,
+  prop2
+}: ComponentSpecificProps & ComponentProps) {
+  // Component implementation
+}
+```
 
 ## Logging Best Practices
 

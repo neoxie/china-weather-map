@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { WeatherData, City, Province } from '@/lib/types';
+import { WeatherData } from '@/types/weather';
+import { City, Province } from '@/types/map';
 import WeatherCard from '@/components/WeatherCard';
 import ChinaMap from '@/components/ChinaMap';
 import logger from '@/lib/logger';

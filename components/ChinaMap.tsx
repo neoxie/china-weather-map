@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { Province } from '@/lib/types';
+import { Province } from '@/types/map';
 import logger from '@/lib/logger';
 
 interface AMapInstance {

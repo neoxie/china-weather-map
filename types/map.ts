@@ -1,3 +1,22 @@
+// Map-related type definitions
+
+// Geographic location type
+export interface City {
+  name: string;
+  lat: number;
+  lon: number;
+}
+
+// Province/State type with map visualization data
+export interface Province {
+  name: string;
+  capital: City;
+  path?: string; // SVG path for drawing province
+  centerX: number;
+  centerY: number;
+}
+
+// AMap (Amap Maps) global type declarations
 declare global {
   interface Window {
     AMap: {
@@ -18,5 +37,3 @@ declare global {
     };
   }
 }
-
-export {};
