@@ -59,6 +59,16 @@ export interface ForecastDay {
   icon?: string;
 }
 
+// Temperature chart data point
+export interface TemperatureDataPoint {
+  date: string;
+  dayName: string;
+  minTemp: number;
+  maxTemp: number;
+  avgTemp: number;
+  description: string;
+}
+
 // Main weather data type used in the application
 export interface WeatherData {
   city: string;
@@ -72,7 +82,10 @@ export interface WeatherData {
   visibility?: number;
   sunrise?: number;
   sunset?: number;
+  min?: number;
+  max?: number;
   forecast?: ForecastDay[];
+  weeklyForecast?: TemperatureDataPoint[];
   error?: string;
   isMock?: boolean;
 }

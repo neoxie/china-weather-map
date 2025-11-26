@@ -230,12 +230,9 @@ export default function ChinaMap({ onProvinceSelect, selectedProvince }: ChinaMa
   return (
     <div className="w-full h-full flex flex-col">
       <div className="text-center mb-4">
-        <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-2">
-          选择省份查看天气
-        </h3>
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+        <h3 className="text-sm text-gray-600 dark:text-gray-400">
           点击省份圆圈查看天气
-        </p>
+        </h3>
       </div>
 
       {/* 地图容器 */}

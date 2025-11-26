@@ -56,7 +56,7 @@ export default function Home() {
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 h-full">
 
           {/* Left Column - Header and China Map */}
-          <div className="lg:w-2/5 lg:flex-shrink-0 flex flex-col">
+          <div className="w-1/2 lg:flex-shrink-0 flex flex-col">
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-4 sm:p-6 flex-1 flex flex-col h-full">
               {/* Header */}
               <div className="text-center mb-4 flex-shrink-0">
@@ -74,7 +74,7 @@ export default function Home() {
               </div>
 
               {/* Bottom Information */}
-              <div className="flex-shrink-0 space-y-3">
+              <div className="flex-shrink-0">
                 {/* Error Message */}
                 {error && (
                   <div className="p-3 bg-red-50 border-l-4 border-red-500 text-red-700 rounded-lg dark:bg-red-900/20 dark:text-red-400 dark:border-red-600">
@@ -85,46 +85,12 @@ export default function Home() {
                     </div>
                   </div>
                 )}
-
-                {/* Selected Province Information */}
-                {selectedProvince && (
-                  <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-                    <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2 text-sm">
-                      当前选择
-                    </h3>
-                    <div className="space-y-1">
-                      <div className="text-xs text-gray-600 dark:text-gray-400">
-                        <span className="font-medium">省份:</span> {selectedProvince.name}
-                      </div>
-                      <div className="text-xs text-gray-600 dark:text-gray-400">
-                        <span className="font-medium">省会:</span> {selectedProvince.capital.name}
-                      </div>
-                      <div className="text-xs text-gray-600 dark:text-gray-400">
-                        <span className="font-medium">坐标:</span> {selectedProvince.capital.lat.toFixed(4)}, {selectedProvince.capital.lon.toFixed(4)}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Tips */}
-                {!selectedProvince && (
-                  <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-xl">
-                    <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2 text-sm">
-                      使用提示
-                    </h3>
-                    <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
-                      <li>• 点击地图上的省份圆圈</li>
-                      <li>• 查看省会城市天气</li>
-                      <li>• 支持全国34个省级行政区</li>
-                    </ul>
-                  </div>
-                )}
               </div>
             </div>
           </div>
 
           {/* Right Column - Weather Card */}
-          <div className="lg:w-3/5 lg:flex-1 flex flex-col">
+          <div className="w-1/2 lg:flex-1 flex flex-col">
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-4 sm:p-6 flex-1 flex flex-col h-full">
               {weather ? (
                 <div className="flex-1 flex flex-col h-full overflow-y-auto">
