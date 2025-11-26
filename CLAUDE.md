@@ -59,6 +59,7 @@ This is a Next.js 16 application using React 19, built with the App Router archi
 - Layout components: Use nesting layouts in App Router
 - Components: Reusable UI components in `components/` directory
 - Type definitions: TypeScript interfaces and types in `types/` directory
+- Types and utilities: `lib/`
 
 ### Import Patterns
 - Use `@/*` path alias for clean internal imports
@@ -111,21 +112,6 @@ export type { WeatherData } from '@/types/weather';
 
 #### Components Directory Structure
 ```
-components/
-├── ui/              # Basic, reusable UI components
-│   ├── Button.tsx
-│   ├── Card.tsx
-│   └── Input.tsx
-├── features/        # Feature-specific components
-│   ├── weather/
-│   │   ├── WeatherCard.tsx
-│   │   └── WeatherForecast.tsx
-│   └── map/
-│       ├── ChinaMap.tsx
-│       └── ProvinceSelector.tsx
-└── layout/          # Layout-specific components
-    ├── Header.tsx
-    └── Footer.tsx
 ```
 
 #### Component Best Practices
@@ -168,20 +154,6 @@ export default function ComponentName({
 - **USE** structured logging with context objects for better observability
 - **USE** appropriate log levels: `debug`, `info`, `warn`, `error`
 
-#### Environment-Aware Logging
-```typescript
-import logger from '@/lib/logger';
-
-// ✅ Recommended: Use the custom logger
-logger.info('User action completed', { userId, action, timestamp });
-logger.error('API call failed', { url, statusCode, error: error.message });
-logger.warn('Deprecated feature used', { feature, userId });
-
-// ❌ Prohibited: Direct console usage
-console.log('User action completed');
-console.error('API call failed');
-```
-
 #### API Route Logging
 ```typescript
 import logger from '@/lib/logger';
@@ -218,25 +190,11 @@ export default function MyComponent({ data }) {
 }
 ```
 
-### Log Levels Usage
-- **`debug`**: Detailed debugging information (development only)
-- **`info`**: General information about application flow
-- **`warn`**: Warning conditions that don't prevent the app from working
-- **`error`**: Error conditions that need attention
-
 ### Production Considerations
 - All logs are automatically formatted as JSON in production
 - Sensitive data is automatically filtered
 - Log levels are respected (debug logs are filtered out in production)
 - Structured context is maintained for better log analysis
 
-### Available Logger Methods
-```typescript
-logger.debug(message, context)      // Development debugging
-logger.info(message, context)       // General information
-logger.warn(message, context)       // Warning conditions
-logger.error(message, context)      // Error conditions
-logger.apiRequest(method, url, context)  // API request tracking
-logger.apiResponse(method, url, statusCode, duration, context)  // API response tracking
-logger.apiError(method, url, error, statusCode, context)  // API error tracking
-```
+## MCP Tools
+- Context7 MCP - Use to fetch updated documentation for libraries and frameworks like Next.js, Tailwind CSS, Shadcn and Radix-UI
