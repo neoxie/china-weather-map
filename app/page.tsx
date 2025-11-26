@@ -51,16 +51,16 @@ export default function Home() {
   }, [handleProvinceSelect, fetchWeather]);
 
   return (
-    <div className="h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-900 font-sans p-4 sm:p-6 overflow-hidden">
+    <div className="h-screen bg-linear-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-black dark:to-gray-900 font-sans p-4 sm:p-6 overflow-hidden">
       <main className="max-w-7xl mx-auto h-full">
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 h-full">
 
           {/* Left Column - Header and China Map */}
-          <div className="w-1/2 lg:flex-shrink-0 flex flex-col">
+          <div className="w-1/2 lg:shrink-0 flex flex-col">
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-4 sm:p-6 flex-1 flex flex-col h-full">
               {/* Header */}
-              <div className="text-center mb-4 flex-shrink-0">
-                <h3 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-3">
+              <div className="text-center mb-4 shrink-0">
+                <h3 className="text-2xl sm:text-3xl font-bold bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-3">
                   中国天气地图
                 </h3>
               </div>
@@ -74,7 +74,7 @@ export default function Home() {
               </div>
 
               {/* Bottom Information */}
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 {/* Error Message */}
                 {error && (
                   <div className="p-3 bg-red-50 border-l-4 border-red-500 text-red-700 rounded-lg dark:bg-red-900/20 dark:text-red-400 dark:border-red-600">
@@ -101,7 +101,6 @@ export default function Home() {
                   <div className="text-center text-gray-500 dark:text-gray-400">
                     <div className="text-6xl mb-4">🗺️</div>
                     <p className="text-lg">点击地图选择省份查看天气</p>
-                    <p className="text-sm mt-2">支持查看全国34个省会城市天气</p>
                   </div>
                 </div>
               )}
