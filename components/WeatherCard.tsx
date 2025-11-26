@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { WeatherData, TemperatureDataPoint, ForecastDay } from '@/types/weather';
+import { WeatherData, TemperatureDataPoint } from '@/types/weather';
 import TemperatureChart from './TemperatureChart';
 
 const getWeatherIcon = (description: string, isNight: boolean) => {
@@ -86,112 +86,6 @@ const getWeatherBackground = (description: string, isNight: boolean) => {
       ? 'from-indigo-900 via-purple-900 to-blue-900'
       : 'from-blue-400 via-blue-500 to-blue-600';
   }
-};
-
-const translateWeatherDescription = (description: string) => {
-  const translations: { [key: string]: string } = {
-    'ash': '火山灰',
-    'broken clouds': '阴天',
-    'clear sky': '晴朗',
-    'dust': '沙尘',
-    'extreme rain': '特大暴雨',
-    'few clouds': '少云',
-    'fog': '雾',
-    'freezing rain': '冻雨',
-    'haze': '霾',
-    'heavy intensity drizzle': '大毛毛雨',
-    'heavy intensity drizzle rain': '大雨毛毛雨',
-    'heavy intensity rain': '大雨',
-    'heavy shower rain and drizzle': '强阵雨毛毛雨',
-    'heavy shower snow': '大阵雪',
-    'heavy snow': '大雪',
-    'light intensity drizzle': '小毛毛雨',
-    'light intensity drizzle rain': '小雨毛毛雨',
-    'light intensity shower rain': '阵雨',
-    'light rain': '小雨',
-    'light rain and snow': '小雪雨',
-    'light shower sleet': '小雨夹雪',
-    'light shower snow': '小阵雪',
-    'light snow': '小雪',
-    'mist': '薄雾',
-    'moderate rain': '中雨',
-    'overcast clouds': '阴天',
-    'rain': '下雨',
-    'rain and snow': '雨雪',
-    'sand': '沙尘',
-    'sand/dust whirls': '沙尘暴',
-    'scattered clouds': '多云',
-    'shower rain': '阵雨',
-    'shower rain and drizzle': '阵雨毛毛雨',
-    'shower sleet': '阵雪雨夹雪',
-    'shower snow': '阵雪',
-    'sleet': '雨夹雪',
-    'smoke': '烟雾',
-    'snow': '下雪',
-    'squall': '飑',
-    'squalls': '飑',
-    'thunderstorm': '雷雨',
-    'tornado': '龙卷风',
-    'very heavy rain': '暴雨',
-    'volcanic ash': '火山灰'
-  };
-
-  const lowerDesc = description.toLowerCase();
-  return translations[lowerDesc] || description;
-};
-
-const DayCard = ({
-  title,
-  date,
-  temperature,
-  description,
-  humidity,
-  windSpeed,
-  isCurrentDay = false,
-  isNight = false
-}: {
-  title: string;
-  date?: string;
-  temperature: { current?: number; min?: number; max?: number };
-  description: string;
-  humidity: number;
-  windSpeed: number;
-  isCurrentDay?: boolean;
-  isNight?: boolean;
-}) => {
-  return (
-    <div className={`bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center flex-1 ${
-      isCurrentDay ? 'ring-2 ring-white/30' : ''
-    }`}>
-      <div className="text-sm font-semibold text-white/90 mb-2">
-        {title}
-      </div>
-      {date && !isCurrentDay && (
-        <div className="text-xs text-white/70 mb-2">
-          {new Date(date).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })}
-        </div>
-      )}
-      <div className="text-3xl mb-2">
-        {getWeatherIcon(description, isNight && isCurrentDay)}
-      </div>
-      <div className="text-white/90 text-xs mb-2">
-        {translateWeatherDescription(description)}
-      </div>
-      <div className="text-white text-lg font-bold mb-2">
-        {isCurrentDay && temperature.current ? `${temperature.current}°` :
-         temperature.min && temperature.max ? `${temperature.min}° - ${temperature.max}°` : 'N/A'}
-      </div>
-      {isCurrentDay && temperature.min && temperature.max && (
-        <div className="text-white/70 text-xs mb-2">
-          {temperature.min}° - {temperature.max}°
-        </div>
-      )}
-      <div className="text-white/70 text-xs space-y-1">
-        <div>💧 {humidity}%</div>
-        <div>💨 {windSpeed} m/s</div>
-      </div>
-    </div>
-  );
 };
 
 interface WeatherCardProps {
@@ -293,70 +187,100 @@ const generateWeeklyForecastFromRealData = (weather: WeatherData): TemperatureDa
   return weeklyData;
 };
 
-// Generate mock weekly forecast data
-const generateWeeklyForecast = (currentTemp: number, currentDescription: string): TemperatureDataPoint[] => {
-  const days = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-  const today = new Date();
-  const weeklyData: TemperatureDataPoint[] = [];
+interface Particle {
+  id: string;
+  className: string;
+  style: React.CSSProperties;
+}
 
-  const descriptions = [
-    '晴朗', '多云', '少云', '阴天', '小雨', '中雨', '大雨',
-    '雷雨', '小雪', '中雪', '大雪', '薄雾', '霾'
-  ];
+const WeatherAnimation = ({ description, isNight }: { description: string, isNight: boolean }) => {
+  const [particles, setParticles] = useState<Particle[]>([]);
+  const desc = description.toLowerCase();
 
-  for (let i = 0; i < 7; i++) {
-    const date = new Date(today);
-    date.setDate(today.getDate() + i);
+  useEffect(() => {
+    const newParticles: Particle[] = [];
 
-    // Generate realistic temperature variations with seasonal patterns
-    let dayTemp;
-
-    if (i === 0) {
-      // Today: use actual current temperature as base
-      dayTemp = currentTemp;
-    } else {
-      // Future days: add some variation but keep it realistic
-      const dailyVariation = Math.sin(i * 0.8) * 8 + (Math.random() - 0.5) * 4;
-      dayTemp = Math.round(currentTemp + dailyVariation);
+    // Rain Animation
+    if (desc.includes('rain') || desc.includes('drizzle') || desc.includes('storm') || desc.includes('shower')) {
+      for (let i = 0; i < 20; i++) {
+        newParticles.push({
+          id: `rain-${i}`,
+          className: "weather-rain-drop",
+          style: {
+            left: `${Math.random() * 100}%`,
+            animationDuration: `${0.8 + Math.random() * 0.5}s`,
+            animationDelay: `${Math.random() * 2}s`,
+            opacity: 0.3 + Math.random() * 0.3
+          }
+        });
+      }
+    }
+    // Snow Animation
+    else if (desc.includes('snow')) {
+      for (let i = 0; i < 30; i++) {
+        newParticles.push({
+          id: `snow-${i}`,
+          className: "weather-snow-flake",
+          style: {
+            left: `${Math.random() * 100}%`,
+            animationDuration: `${4 + Math.random() * 6}s`,
+            animationDelay: `${Math.random() * 5}s`,
+            opacity: 0.4 + Math.random() * 0.6,
+            width: `${4 + Math.random() * 4}px`,
+            height: `${4 + Math.random() * 4}px`
+          }
+        });
+      }
+    }
+    // Cloud Animation
+    else if (desc.includes('cloud') || desc.includes('overcast')) {
+      for (let i = 0; i < 3; i++) {
+        newParticles.push({
+          id: `cloud-${i}`,
+          className: "weather-cloud",
+          style: {
+            top: `${10 + Math.random() * 30}%`,
+            left: `-${20 + Math.random() * 10}%`,
+            width: `${150 + Math.random() * 100}px`,
+            height: `${80 + Math.random() * 60}px`,
+            animationDuration: `${20 + Math.random() * 20}s`,
+            animationDelay: `${i * 5}s`,
+            opacity: isNight ? 0.1 : 0.2
+          }
+        });
+      }
+    }
+    // Clear Night (Stars)
+    else if (isNight && (desc.includes('clear') || desc.includes('sunny'))) {
+      for (let i = 0; i < 40; i++) {
+        newParticles.push({
+          id: `star-${i}`,
+          className: "weather-star",
+          style: {
+            top: `${Math.random() * 60}%`,
+            left: `${Math.random() * 100}%`,
+            width: `${1 + Math.random() * 2}px`,
+            height: `${1 + Math.random() * 2}px`,
+            animationDuration: `${2 + Math.random() * 3}s`,
+            animationDelay: `${Math.random() * 5}s`
+          }
+        });
+      }
     }
 
-    // Generate realistic temperature range based on day temperature
-    // Most places have 8-15°C difference between day and night
-    const tempRange = 8 + Math.random() * 7;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setParticles(newParticles);
+  }, [desc, isNight]);
 
-    let maxTemp, minTemp, avgTemp;
+  if (particles.length === 0) return null;
 
-    if (i === 0) {
-      // Today: current temp is likely the current actual temp (not necessarily the max)
-      maxTemp = Math.round(dayTemp + Math.random() * 3); // Max is usually higher than current
-      minTemp = Math.round(dayTemp - tempRange + Math.random() * 2); // Min is lower than current
-    } else {
-      // Future days: dayTemp is the average/max temperature
-      maxTemp = Math.round(dayTemp + Math.random() * 2);
-      minTemp = Math.round(dayTemp - tempRange);
-    }
-
-    // Ensure min is always less than max and temps are reasonable
-    if (minTemp >= maxTemp) {
-      minTemp = maxTemp - 8;
-    }
-
-    // Average temperature is the mean of min and max
-    avgTemp = Math.round((minTemp + maxTemp) / 2);
-
-    const dayIndex = date.getDay();
-
-    weeklyData.push({
-      date: date.toISOString().split('T')[0],
-      dayName: i === 0 ? '今天' : i === 1 ? '明天' : days[dayIndex],
-      minTemp,
-      maxTemp,
-      avgTemp,
-      description: i === 0 ? currentDescription : descriptions[Math.floor(Math.random() * descriptions.length)]
-    });
-  }
-
-  return weeklyData;
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+      {particles.map((p) => (
+        <div key={p.id} className={p.className} style={p.style} />
+      ))}
+    </div>
+  );
 };
 
 export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
@@ -375,10 +299,11 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
   // Generate weekly forecast data from real API data or mock data (cached to prevent re-generation)
   const weeklyData = useMemo(() => {
     return generateWeeklyForecastFromRealData(weather);
-  }, [weather.temperature, weather.forecast, weather.description]);
+  }, [weather]);
 
   
   // Prepare forecast data
+
   const getTomorrowDate = () => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -395,7 +320,13 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
   const dayAfterData = weather.forecast?.find(f => f.date === getDayAfterTomorrowDate());
 
   return (
-    <div className={`w-full h-full flex flex-col bg-gradient-to-br ${getWeatherBackground(weather.description, isNight)} rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-500 hover:scale-[1.02]`}>
+    <div className={`w-full h-full flex flex-col bg-gradient-to-br ${getWeatherBackground(weather.description, isNight)} rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-500 hover:scale-[1.02] relative`}>
+      
+      {/* Background Animations */}
+      <WeatherAnimation description={weather.description} isNight={isNight} />
+      
+      {/* Content Layer - ensuring it stays above animations */}
+      <div className="relative z-10 flex flex-col h-full">
 
       {/* Warning/Info Messages */}
       {weather.error && (
@@ -551,6 +482,7 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
 
       {/* Flexible Spacer */}
       <div className="flex-1 min-h-0"></div>
+      </div>
     </div>
   );
 }
