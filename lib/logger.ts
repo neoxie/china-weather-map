@@ -1,7 +1,7 @@
 // Next.js 推荐的日志工具
 // 替代 console.log/error/warn，提供结构化、环境感知的日志记录
 
-import { LogLevel, LogEntry } from './types';
+import { LogLevel, LogEntry } from '@/types';
 
 class Logger {
   private isDevelopment: boolean;

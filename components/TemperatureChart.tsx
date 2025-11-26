@@ -16,10 +16,15 @@ const getChartColors = (isNight: boolean) => ({
   avgTempLine: '#f59e0b', // amber-500
 });
 
-const CustomTooltip = ({ active, payload, label, isNight }: any) => {
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{ payload: TemperatureDataPoint }>;
+  isNight: boolean;
+}
+
+const CustomTooltip = ({ active, payload, isNight }: CustomTooltipProps) => {
   if (!active || !payload || !payload.length) return null;
 
-  const colors = getChartColors(isNight);
   const data = payload[0].payload;
 
   return (

@@ -59,6 +59,38 @@ export interface ForecastDay {
   icon?: string;
 }
 
+export interface ForecastItem {
+  dt: number;
+  main: {
+    temp: number;
+    feels_like: number;
+    temp_min: number;
+    temp_max: number;
+    pressure: number;
+    humidity: number;
+  };
+  weather: Array<{
+    description: string;
+    icon: string;
+  }>;
+  wind: {
+    speed: number;
+  };
+  dt_txt: string;
+}
+
+export interface ForecastResponse {
+  cod: string;
+  message: number;
+  cnt: number;
+  list: ForecastItem[];
+  city: {
+    name: string;
+    sunrise: number;
+    sunset: number;
+  };
+}
+
 // Temperature chart data point
 export interface TemperatureDataPoint {
   date: string;
