@@ -16,20 +16,47 @@ A Next.js 16 application displaying weather data for China with interactive maps
 
 - Node.js 22 or later
 - npm or yarn
+- Weather API key (OpenWeatherMap recommended)
+- amap API key
 
 ### Getting Started
 
-1. Install dependencies:
+1. **Install dependencies:**
 ```bash
 npm install
 ```
 
-2. Run the development server:
+2. **Configure environment variables:**
+```bash
+# Copy the example environment file
+cp env.example .env.local
+
+# Edit the file with your API keys
+nano .env.local
+```
+
+**Required API Keys:**
+- **OpenWeatherMap API** (Recommended): Get free key at https://openweathermap.org/api
+- **Amap (高德地图) API** (Required for China map): Get free key at https://console.amap.com/dev/
+
+**Amap Setup Instructions:**
+1. Visit [Amap Developer Console](https://console.amap.com/dev/)
+2. Create an account and complete verification
+3. Create a new application
+4. Get your Web Service (JS API) key
+5. Add the key to your `.env.local` file:
+   ```
+   NEXT_PUBLIC_AMAP_KEY=your_amap_key_here
+   ```
+
+**Note:** Amap (高德地图) is one of the most popular mapping services in China and provides comprehensive map data for Chinese cities and provinces.
+
+1. **Run the development server:**
 ```bash
 npm run dev
 ```
 
-3. Open [http://localhost:3000](http://localhost:3000) in your browser.
+2. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Available Scripts
 
