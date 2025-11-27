@@ -66,9 +66,15 @@ const getWeatherBackground = (description: string, isNight: boolean) => {
         : 'from-gray-400 via-gray-500 to-gray-600';
     }
   } else if (desc.includes('rain') || desc.includes('drizzle')) {
-    return isNight
-      ? 'from-gray-800 via-gray-900 to-black'
-      : 'from-gray-500 via-gray-600 to-gray-700';
+    if (desc.includes('heavy') || desc.includes('storm')) {
+      return isNight
+        ? 'from-gray-900 via-blue-900 to-gray-950'
+        : 'from-gray-600 via-gray-700 to-blue-800';
+    } else {
+      return isNight
+        ? 'from-gray-800 via-gray-900 to-black'
+        : 'from-gray-500 via-gray-600 to-gray-700';
+    }
   } else if (desc.includes('thunderstorm') || desc.includes('storm')) {
     return isNight
       ? 'from-gray-900 via-black to-gray-950'
@@ -200,26 +206,88 @@ const WeatherAnimation = ({ description, isNight }: { description: string, isNig
   useEffect(() => {
     const newParticles: Particle[] = [];
 
-    // Rain Animation
+    // Rain Animation - Enhanced with varied rain effects
     if (desc.includes('rain') || desc.includes('drizzle') || desc.includes('storm') || desc.includes('shower')) {
-      for (let i = 0; i < 20; i++) {
+      // Heavy rain drops
+      if (desc.includes('heavy') || desc.includes('storm')) {
+        for (let i = 0; i < 30; i++) {
+          newParticles.push({
+            id: `rain-heavy-${i}`,
+            className: "weather-rain-heavy",
+            style: {
+              left: `${Math.random() * 100}%`,
+              animationDuration: `${0.6 + Math.random() * 0.4}s`,
+              animationDelay: `${Math.random() * 2}s`,
+              opacity: 0.6 + Math.random() * 0.4
+            }
+          });
+        }
+      }
+
+      // Medium rain drops
+      for (let i = 0; i < 25; i++) {
         newParticles.push({
-          id: `rain-${i}`,
+          id: `rain-medium-${i}`,
           className: "weather-rain-drop",
           style: {
             left: `${Math.random() * 100}%`,
             animationDuration: `${0.8 + Math.random() * 0.5}s`,
+            animationDelay: `${Math.random() * 2}s`,
+            opacity: 0.3 + Math.random() * 0.4
+          }
+        });
+      }
+
+      // Light rain drops
+      for (let i = 0; i < 20; i++) {
+        newParticles.push({
+          id: `rain-light-${i}`,
+          className: "weather-rain-light",
+          style: {
+            left: `${Math.random() * 100}%`,
+            animationDuration: `${1.0 + Math.random() * 0.6}s`,
+            animationDelay: `${Math.random() * 3}s`,
+            opacity: 0.2 + Math.random() * 0.3
+          }
+        });
+      }
+
+      // Rain splash effects at bottom
+      for (let i = 0; i < 15; i++) {
+        newParticles.push({
+          id: `rain-splash-${i}`,
+          className: "weather-rain-splash",
+          style: {
+            left: `${Math.random() * 100}%`,
+            animationDuration: `${0.8 + Math.random() * 0.4}s`,
             animationDelay: `${Math.random() * 2}s`,
             opacity: 0.3 + Math.random() * 0.3
           }
         });
       }
     }
-    // Snow Animation
+    // Snow Animation - Enhanced with varied snowflakes
     else if (desc.includes('snow')) {
-      for (let i = 0; i < 30; i++) {
+      // Large snowflakes
+      for (let i = 0; i < 15; i++) {
         newParticles.push({
-          id: `snow-${i}`,
+          id: `snow-large-${i}`,
+          className: "weather-snow-flake weather-snow-flake-large",
+          style: {
+            left: `${Math.random() * 100}%`,
+            animationDuration: `${6 + Math.random() * 8}s`,
+            animationDelay: `${Math.random() * 8}s`,
+            opacity: 0.6 + Math.random() * 0.4,
+            width: `${6 + Math.random() * 6}px`,
+            height: `${6 + Math.random() * 6}px`
+          }
+        });
+      }
+
+      // Medium snowflakes
+      for (let i = 0; i < 20; i++) {
+        newParticles.push({
+          id: `snow-medium-${i}`,
           className: "weather-snow-flake",
           style: {
             left: `${Math.random() * 100}%`,
@@ -228,6 +296,22 @@ const WeatherAnimation = ({ description, isNight }: { description: string, isNig
             opacity: 0.4 + Math.random() * 0.6,
             width: `${4 + Math.random() * 4}px`,
             height: `${4 + Math.random() * 4}px`
+          }
+        });
+      }
+
+      // Small drifting snowflakes
+      for (let i = 0; i < 25; i++) {
+        newParticles.push({
+          id: `snow-small-${i}`,
+          className: "weather-snow-flake weather-snow-flake-small weather-snow-flake-drift",
+          style: {
+            left: `${Math.random() * 100}%`,
+            animationDuration: `${8 + Math.random() * 10}s`,
+            animationDelay: `${Math.random() * 10}s`,
+            opacity: 0.3 + Math.random() * 0.4,
+            width: `${2 + Math.random() * 3}px`,
+            height: `${2 + Math.random() * 3}px`
           }
         });
       }
@@ -250,22 +334,141 @@ const WeatherAnimation = ({ description, isNight }: { description: string, isNig
         });
       }
     }
-    // Clear Night (Stars)
+    // Clear Night (Enhanced Starfield)
     else if (isNight && (desc.includes('clear') || desc.includes('sunny'))) {
-      for (let i = 0; i < 40; i++) {
+      // Large bright stars
+      for (let i = 0; i < 8; i++) {
         newParticles.push({
-          id: `star-${i}`,
-          className: "weather-star",
+          id: `star-large-${i}`,
+          className: "weather-star-large",
           style: {
-            top: `${Math.random() * 60}%`,
+            top: `${Math.random() * 40}%`,
             left: `${Math.random() * 100}%`,
-            width: `${1 + Math.random() * 2}px`,
-            height: `${1 + Math.random() * 2}px`,
+            animationDuration: `${3 + Math.random() * 4}s`,
+            animationDelay: `${Math.random() * 6}s`
+          }
+        });
+      }
+
+      // Medium stars
+      for (let i = 0; i < 15; i++) {
+        newParticles.push({
+          id: `star-medium-${i}`,
+          className: "weather-star-medium",
+          style: {
+            top: `${Math.random() * 50}%`,
+            left: `${Math.random() * 100}%`,
             animationDuration: `${2 + Math.random() * 3}s`,
             animationDelay: `${Math.random() * 5}s`
           }
         });
       }
+
+      // Small stars
+      for (let i = 0; i < 25; i++) {
+        newParticles.push({
+          id: `star-small-${i}`,
+          className: "weather-star-small",
+          style: {
+            top: `${Math.random() * 60}%`,
+            left: `${Math.random() * 100}%`,
+            animationDuration: `${4 + Math.random() * 4}s`,
+            animationDelay: `${Math.random() * 7}s`
+          }
+        });
+      }
+
+      // Tiny background stars
+      for (let i = 0; i < 30; i++) {
+        newParticles.push({
+          id: `star-tiny-${i}`,
+          className: "weather-star-tiny",
+          style: {
+            top: `${Math.random() * 70}%`,
+            left: `${Math.random() * 100}%`,
+            animationDuration: `${1.5 + Math.random() * 2.5}s`,
+            animationDelay: `${Math.random() * 4}s`
+          }
+        });
+      }
+
+      // Shooting stars (occasional)
+      for (let i = 0; i < 3; i++) {
+        newParticles.push({
+          id: `shooting-star-${i}`,
+          className: "weather-shooting-star",
+          style: {
+            top: `${Math.random() * 30}%`,
+            left: `${Math.random() * 50}%`,
+            animationDuration: `${2 + Math.random() * 3}s`,
+            animationDelay: `${5 + Math.random() * 10}s`
+          }
+        });
+      }
+
+      // Star clusters (constellations)
+      for (let i = 0; i < 5; i++) {
+        newParticles.push({
+          id: `star-cluster-${i}`,
+          className: "weather-star-cluster",
+          style: {
+            top: `${20 + Math.random() * 40}%`,
+            left: `${Math.random() * 100}%`,
+            animationDuration: `${3 + Math.random() * 4}s`,
+            animationDelay: `${Math.random() * 6}s`
+          }
+        });
+      }
+
+      // Star bursts
+      for (let i = 0; i < 6; i++) {
+        newParticles.push({
+          id: `star-burst-${i}`,
+          className: "weather-star-burst",
+          style: {
+            top: `${15 + Math.random() * 35}%`,
+            left: `${Math.random() * 100}%`,
+            animationDuration: `${2 + Math.random() * 3}s`,
+            animationDelay: `${Math.random() * 8}s`
+          }
+        });
+      }
+
+      // Milky way effect
+      newParticles.push({
+        id: `milky-way`,
+        className: "weather-milky-way",
+        style: {
+          top: `${30 + Math.random() * 20}%`,
+          left: `${Math.random() * 60}%`,
+          animationDuration: `${8 + Math.random() * 4}s`,
+          animationDelay: `${Math.random() * 10}s`
+        }
+      });
+
+      // Nebula clouds
+      for (let i = 0; i < 2; i++) {
+        newParticles.push({
+          id: `nebula-${i}`,
+          className: "weather-nebula",
+          style: {
+            top: `${10 + Math.random() * 30}%`,
+            left: `${Math.random() * 80}%`,
+            animationDuration: `${12 + Math.random() * 8}s`,
+            animationDelay: `${Math.random() * 15}s`
+          }
+        });
+      }
+
+      // Moon glow effect
+      newParticles.push({
+        id: `moon-glow`,
+        className: "weather-moon-glow",
+        style: {
+          animationDuration: `${6 + Math.random() * 4}s`,
+          animationDelay: `${Math.random() * 8}s`
+        }
+      });
     }
 
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -377,7 +580,7 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
               </div>
             )}
 
-            {weather.feelsLike && (
+            {weather.feelsLike !== undefined && (
               <div className="bg-white/10 backdrop-blur-sm rounded-lg p-2 text-center">
                 <div className="text-lg mb-1">🌡️</div>
                 <div className="text-xs text-white/70">体感</div>
