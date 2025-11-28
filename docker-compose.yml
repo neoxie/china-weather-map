@@ -19,7 +19,14 @@ services:
     environment:
       - NODE_ENV=development
     volumes:
-      - .:/app
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./package.json:/app/package.json
+      - ./package-lock.json:/app/package-lock.json
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./next.config.ts:/app/next.config.ts
+      - ./postcss.config.mjs:/app/postcss.config.mjs
+      - ./eslint.config.mjs:/app/eslint.config.mjs
       - /app/node_modules
       - /app/.next
     command: npm run dev

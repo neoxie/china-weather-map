@@ -22,9 +22,10 @@ This is a Next.js 16 application using React 19, built with the App Router archi
 
 ### Project Structure
 - **App Router**: Uses Next.js 13+ App Router with file-based routing
-- **Root Layout**: `app/layout.tsx` defines global layout with Geist fonts
-- **Pages**: Route components in `app/` directory using file-based routing
+- **Root Layout**: `src/app/layout.tsx` defines global layout with Geist fonts
+- **Pages**: Route components in `src/app/` directory using file-based routing
 - **Styles**: Global CSS with Tailwind CSS v4 and custom CSS variables
+- **Source Organization**: All source code organized under `src/` directory for better separation from configuration files
 
 ### Key Technologies
 - **Next.js 16**: React framework with App Router
@@ -41,9 +42,10 @@ This is a Next.js 16 application using React 19, built with the App Router archi
 - **Dark Mode**: Automatic dark mode detection via `prefers-color-scheme`
 
 ### TypeScript Configuration
-- **Path Aliases**: `@/*` maps to root directory for clean imports
+- **Path Aliases**: `@/*` maps to `src/` directory for clean imports
 - **Strict Mode**: Enabled for better type safety
 - **Next.js Plugin**: Integrated for optimal Next.js TypeScript support
+- **Src Directory**: All source code organized under `src/` for better project structure
 
 ## Development Patterns
 
@@ -53,13 +55,13 @@ This is a Next.js 16 application using React 19, built with the App Router archi
 - Follow Next.js App Router conventions for routing
 
 ### Code Organization
-- App Router: File-based routing in `app/` directory
+- App Router: File-based routing in `src/app/` directory
 - Static assets: Place in `public/` directory
-- Global styles: Define in `app/globals.css`
+- Global styles: Define in `src/app/globals.css`
 - Layout components: Use nesting layouts in App Router
-- Components: Reusable UI components in `components/` directory
-- Type definitions: TypeScript interfaces and types in `types/` directory
-- Types and utilities: `lib/`
+- Components: Reusable UI components in `src/components/` directory
+- Type definitions: TypeScript interfaces and types in `src/types/` directory
+- Types and utilities: `src/lib/`
 
 ### Import Patterns
 - Use `@/*` path alias for clean internal imports
@@ -70,12 +72,17 @@ This is a Next.js 16 application using React 19, built with the App Router archi
 
 ### Directory Structure
 ```
-types/
-├── index.ts          # Central export file for clean imports
-├── weather.ts        # Weather-related types (API responses, data models)
-├── map.ts           # Map and geography-related types (City, Province, AMap)
-├── ui.ts            # UI component types (when needed)
-└── api.ts           # API request/response types (when needed)
+src/
+├── app/              # Next.js App Router pages and layouts
+├── components/       # Reusable UI components
+├── lib/             # Utility functions and services
+├── types/           # TypeScript type definitions
+│   ├── index.ts     # Central export file for clean imports
+│   ├── weather.ts   # Weather-related types (API responses, data models)
+│   ├── map.ts      # Map and geography-related types (City, Province, AMap)
+│   ├── ui.ts        # UI component types (when needed)
+│   └── api.ts       # API request/response types (when needed)
+└── ...
 ```
 
 ### Type Organization Principles
@@ -112,6 +119,11 @@ export type { WeatherData } from '@/types/weather';
 
 #### Components Directory Structure
 ```
+src/components/
+├── ChinaMap.tsx
+├── TemperatureChart.tsx
+├── WeatherCard.tsx
+└── ...
 ```
 
 #### Component Best Practices

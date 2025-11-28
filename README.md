@@ -132,13 +132,17 @@ This application can be deployed on:
 ## Project Structure
 
 ```
-├── app/                 # Next.js App Router pages
-├── components/          # Reusable React components
-├── types/              # TypeScript type definitions
-├── lib/                # Utility functions and configurations
+├── src/                 # Source code directory
+│   ├── app/            # Next.js App Router pages and layouts
+│   ├── components/     # Reusable React components
+│   ├── types/          # TypeScript type definitions
+│   └── lib/            # Utility functions and configurations
 ├── public/             # Static assets
 ├── scripts/            # Build and deployment scripts
 ├── Dockerfile          # Docker configuration
 ├── docker-compose.yml  # Docker Compose configuration
-└── next.config.ts      # Next.js configuration
+├── next.config.ts      # Next.js configuration
+├── tsconfig.json       # TypeScript configuration
+├── postcss.config.mjs  # PostCSS configuration
+└── eslint.config.mjs   # ESLint configuration
 ```
