@@ -76,7 +76,13 @@ export default function ChinaMap({ onProvinceSelect, selectedProvince }: ChinaMa
     });
 
     div.addEventListener('mouseleave', () => {
-      if (selectedProvince?.name !== province.name) {
+      if (selectedProvince?.name === province.name) {
+        // Keep selected province highlighted
+        div.style.background = '#3B82F6';
+        div.style.color = 'white';
+        div.style.transform = 'scale(1.2)';
+      } else {
+        // Reset to default
         div.style.background = '#E5E7EB';
         div.style.color = '#374151';
         div.style.transform = 'scale(1)';

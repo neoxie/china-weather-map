@@ -24,10 +24,20 @@ COPY next.config.ts ./
 COPY postcss.config.mjs ./
 COPY eslint.config.mjs ./
 
+# Accept build arguments
+ARG NEXT_PUBLIC_AMAP_KEY
+ARG OPENWEATHER_API_KEY
+ARG NODE_ENV=production
+
+# Set environment variables at build time
+ENV NEXT_PUBLIC_AMAP_KEY=${NEXT_PUBLIC_AMAP_KEY}
+ENV OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+ENV NODE_ENV=${NODE_ENV}
+
 # Next.js collects completely anonymous telemetry data about general usage.
 # Learn more here: https://nextjs.org/telemetry
 # Uncomment the following line in case you want to disable telemetry during the build.
-ENV NEXT_TELEMETRY_DISABLED 1
+ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN npm run build
 
@@ -35,9 +45,16 @@ RUN npm run build
 FROM base AS runner
 WORKDIR /app
 
-ENV NODE_ENV production
-# Uncomment the following line in case you want to disable telemetry during runtime.
-ENV NEXT_TELEMETRY_DISABLED 1
+# Accept runtime arguments (for backward compatibility)
+ARG NEXT_PUBLIC_AMAP_KEY
+ARG OPENWEATHER_API_KEY
+ARG NODE_ENV=production
+
+ENV NODE_ENV=${NODE_ENV}
+ENV NEXT_TELEMETRY_DISABLED=1
+# Runtime environment variables for Next.js application
+ENV NEXT_PUBLIC_AMAP_KEY=${NEXT_PUBLIC_AMAP_KEY}
+ENV OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
@@ -57,9 +74,9 @@ USER nextjs
 
 EXPOSE 3000
 
-ENV PORT 3000
+ENV PORT=3000
 # set hostname to localhost
-ENV HOSTNAME "0.0.0.0"
+ENV HOSTNAME="0.0.0.0"
 
 # server.js is created by next build from the standalone output
 # https://nextjs.org/docs/pages/api-reference/next-config-js/output

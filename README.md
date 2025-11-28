@@ -28,11 +28,11 @@ npm install
 
 2. **Configure environment variables:**
 ```bash
-# Copy the example environment file
-cp env.example .env.local
+# Create your .env file
+cp .env.example .env
 
 # Edit the file with your API keys
-nano .env.local
+nano .env
 ```
 
 **Required API Keys:**
@@ -44,9 +44,17 @@ nano .env.local
 2. Create an account and complete verification
 3. Create a new application
 4. Get your Web Service (JS API) key
-5. Add the key to your `.env.local` file:
+5. Add the key to your `.env` file:
    ```
    NEXT_PUBLIC_AMAP_KEY=your_amap_key_here
+   ```
+
+**OpenWeatherMap API:**
+1. Visit [OpenWeatherMap](https://openweathermap.org/api)
+2. Create an account and get your free API key
+3. Add to your `.env` file:
+   ```
+   OPENWEATHER_API_KEY=your_openweather_key_here
    ```
 
 **Note:** Amap (高德地图) is one of the most popular mapping services in China and provides comprehensive map data for Chinese cities and provinces.
@@ -76,7 +84,14 @@ docker-compose up app
 
 2. **Or build manually:**
 ```bash
-# Build the image
+# Set environment variables and build the image
+export NEXT_PUBLIC_AMAP_KEY=your_amap_key_here
+export OPENWEATHER_API_KEY=your_openweather_key_here
+./scripts/docker-build.sh
+
+# Or create a .env file first
+echo "NEXT_PUBLIC_AMAP_KEY=your_amap_key_here" > .env
+echo "OPENWEATHER_API_KEY=your_openweather_key_here" >> .env
 ./scripts/docker-build.sh
 
 # Run the container
@@ -102,6 +117,26 @@ docker-compose --profile dev up dev
 
 - `NODE_ENV` - Application environment (development/production)
 - `NEXT_TELEMETRY_DISABLED` - Disable Next.js telemetry (set to 1)
+- `OPENWEATHER_API_KEY` - OpenWeatherMap API key for weather data
+- `NEXT_PUBLIC_AMAP_KEY` - Amap API key for China mapping functionality
+
+### Quick Start with Docker
+
+1. **Set environment variables:**
+```bash
+# Either set them in your shell
+export OPENWEATHER_API_KEY=your_openweather_key_here
+export NEXT_PUBLIC_AMAP_KEY=your_amap_key_here
+
+# Or create a .env file
+echo "OPENWEATHER_API_KEY=your_openweather_key_here" >> .env
+echo "NEXT_PUBLIC_AMAP_KEY=your_amap_key_here" >> .env
+```
+
+2. **Build and run with Docker Compose:**
+```bash
+docker-compose up app
+```
 
 ## Production Deployment
 

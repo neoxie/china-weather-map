@@ -80,7 +80,7 @@ export async function getWeatherData(latitude: number, longitude: number, cityNa
     // Add error message to mock data
     return {
       ...mockData,
-      error: 'Using mock data - please configure OPENWEATHER_API_KEY in .env.local',
+      error: 'Using mock data - please configure OPENWEATHER_API_KEY in your environment variables',
     };
   }
 
