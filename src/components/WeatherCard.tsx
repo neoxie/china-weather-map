@@ -936,7 +936,7 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
   const dayAfterData = weather.forecast?.find(f => f.date === getDayAfterTomorrowDate());
 
   return (
-    <div className={`w-full h-full flex flex-col bg-gradient-to-br ${getWeatherBackground(weather.description, isNight)} rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-500 hover:scale-[1.02] relative`}>
+    <div className={`w-full h-full flex flex-col bg-linear-to-br ${getWeatherBackground(weather.description, isNight)} rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-500 hover:scale-[1.02] relative`}>
       
       {/* Background Animations */}
       <WeatherAnimation description={weather.description} isNight={isNight} />
@@ -964,7 +964,7 @@ export default function WeatherCard({ weather, isNight }: WeatherCardProps) {
       )}
 
       {/* Header with City and Time */}
-      <div className="p-6 text-white flex-shrink-0">
+      <div className="p-6 text-white shrink-0">
         <div className="text-center mb-4">
           <h2 className="text-2xl font-bold mb-2 flex items-center justify-center gap-2">
             📍 {weather.city}
